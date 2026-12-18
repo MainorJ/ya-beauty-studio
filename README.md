@@ -72,6 +72,19 @@ Zona `America/Costa_Rica`; lunes a viernes 18:00–22:00, sábados y domingos 10
 
 ## Desplegar en Netlify
 
+### Flujo recomendado: GitHub + Netlify
+
+Desde el 18 de diciembre el código vive en un repositorio de GitHub y Netlify publica automáticamente:
+
+- Cada cambio en `main` se publica en producción. Cada pull request genera un Deploy Preview para revisarlo antes.
+- GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `typecheck`, pruebas y compilación en cada cambio. No fusionar si falla.
+- Las dependencias están fijadas a versiones exactas y `package-lock.json` está sincronizado. Dependabot propone actualizaciones una vez al mes como pull requests; se fusionan solo con CI en verde y tras revisar el Deploy Preview.
+- Las migraciones SQL siguen ejecutándose a mano en el SQL Editor de Supabase **antes** de fusionar el código que las necesita.
+
+Conectar el proyecto existente (una sola vez): en Netlify → Project configuration → Build & deploy → Continuous deployment → **Link repository**, elegir el repositorio y la rama `main`. `netlify.toml` ya define comando, carpeta de salida, Node 24 y el adaptador. Las variables de entorno existentes se conservan; no crear un proyecto nuevo.
+
+La carga manual de ZIP descrita más abajo queda solo como alternativa de emergencia.
+
 **Cupones después de reservar — 4 de diciembre:** si la versión de paquetes/cupones (004) ya está instalada, ejecutar **solo `supabase/migrations/006_late_coupons.sql`** en Supabase y luego publicar el ZIP completo actualizado en el mismo proyecto de Netlify. No repetir el esquema, el seed ni 004. Se conservan datos y variables. Guía de uso y actualización: `docs/CUPONES-DESPUES-DE-RESERVAR.md`.
 
 **Adaptación a iPad — 28 de noviembre:** publicar el ZIP completo actualizado en el mismo proyecto, conservando las variables existentes. Este cambio solo ajusta la presentación: no requiere SQL, dependencias ni variables nuevas. No ejecutar de nuevo el esquema ni el seed. Se mantienen las reglas de reservas, los datos del negocio y la navegación móvil.
@@ -121,6 +134,7 @@ La demo embebida **no se activa en Netlify**, aunque se configure `APP_DEMO_MODE
 ## Pruebas
 
 ```powershell
+npm ci
 npm run typecheck
 npm test
 npm run build
