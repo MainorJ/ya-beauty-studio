@@ -1,0 +1,178 @@
+export type Service = {
+  id: string;
+  category_id: string;
+  name: string;
+  description: string;
+  price: number;
+  duration_minutes: number;
+  buffer_minutes: number;
+  image_url: string;
+  active: boolean;
+  session_count?: number;
+  min_interval_days?: number;
+  package_horizon_days?: number;
+  reschedule_free_hours?: number;
+  late_reschedule_fee?: number;
+  session_policy?: string;
+};
+export type Category = { id: string; name: string };
+export type Hours = {
+  id: string;
+  weekday: number;
+  opens: string;
+  closes: string;
+  active: boolean;
+};
+export type Salon = {
+  id: string;
+  name: string;
+  description: string;
+  phone: string;
+  address: string;
+  instagram: string;
+  logo_url: string;
+  hero_url: string;
+  map_url: string;
+  timezone: string;
+};
+export type Settings = {
+  min_notice_hours: number;
+  horizon_days: number;
+  slot_minutes: number;
+  cancellation_hours: number;
+  policy: string;
+};
+export type Portfolio = {
+  id: string;
+  service_id: string | null;
+  category_id: string | null;
+  url: string;
+  title: string;
+  description: string;
+  featured: boolean;
+  active: boolean;
+  consent_confirmed: boolean;
+};
+export type Review = {
+  id: string;
+  rating: number;
+  comment: string;
+  public_name: string;
+  service_name: string;
+  created_at: string;
+};
+export type Appointment = {
+  id: string;
+  service_id: string;
+  service_name: string;
+  starts_at: string;
+  ends_at: string;
+  duration_minutes: number;
+  price: number;
+  status: "confirmed" | "completed" | "cancelled" | "no_show";
+  reviewed?: boolean;
+  customer_id?: string;
+  customer_name?: string;
+  phone?: string;
+  email?: string;
+  notes?: string;
+  payment_status?: "pending" | "paid";
+  payment_method?: string;
+  paid_at?: string;
+  buffer_minutes?: number;
+  occupied_until?: string;
+  booking_id?: string | null;
+  session_number?: number;
+  session_count?: number;
+  min_interval_days?: number;
+  horizon_days?: number;
+  reschedule_free_hours?: number;
+  late_reschedule_fee?: number;
+  package_policy?: string;
+  package_total?: number;
+  subtotal?: number;
+  discount?: number;
+  coupon_code?: string;
+  coupon_eligible?: boolean;
+  pending_charges?: number;
+  payment_id?: string;
+  payment_amount?: number;
+  booking_has_active_sessions?: boolean;
+};
+export type Coupon = {
+  id: string;
+  code: string;
+  discount_type: "percent" | "fixed";
+  value: number;
+  starts_at: string;
+  ends_at: string;
+  max_uses: number | null;
+  active: boolean;
+  service_ids: string[];
+  used_count: number;
+};
+export type CouponQuote = {
+  subtotal: number;
+  discount: number;
+  total: number;
+  code: string;
+};
+export type SessionCharge = {
+  id: string;
+  appointment_id: string;
+  amount: number;
+  status: "pending" | "paid";
+  customer_name: string;
+  service_name: string;
+  session_number: number;
+  method: string;
+  created_at: string;
+};
+export type Customer = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  notes: string;
+};
+export type Block = {
+  id: string;
+  starts_at: string;
+  ends_at: string;
+  reason: string;
+};
+export type Change = {
+  id: string;
+  appointment_id: string;
+  action: string;
+  actor: string;
+  old_starts_at: string | null;
+  new_starts_at: string | null;
+  created_at: string;
+  details?: { coupon_code?: string; old_total?: number; total?: number };
+};
+export type PublicData = {
+  demo: boolean;
+  salon: Salon;
+  settings: Settings;
+  staff: { id: string; name: string };
+  hours: Hours[];
+  categories: Category[];
+  services: Service[];
+  portfolio: Portfolio[];
+  reviews: Review[];
+};
+export type AdminData = PublicData & {
+  appointments: Appointment[];
+  customers: Customer[];
+  blocks: Block[];
+  history: Change[];
+  coupons?: Coupon[];
+  charges?: SessionCharge[];
+  week_availability?: WeekAvailability[];
+  availability_updated_at?: string;
+};
+export type WeekAvailability = {
+  date: string;
+  status: "available" | "full" | "closed" | "past";
+};
