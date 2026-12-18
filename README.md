@@ -72,16 +72,35 @@ Zona `America/Costa_Rica`; lunes a viernes 18:00–22:00, sábados y domingos 10
 
 ## Desplegar en Netlify
 
-### Flujo recomendado: GitHub + Netlify
+### Flujo recomendado: GitHub + Netlify (con ahorro de créditos)
 
-Desde el 18 de diciembre el código vive en un repositorio de GitHub y Netlify publica automáticamente:
+El código vive en GitHub. Para no gastar créditos de Netlify en cada cambio se usan dos ramas:
 
-- Cada cambio en `main` se publica en producción. Cada pull request genera un Deploy Preview para revisarlo antes.
-- GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `typecheck`, pruebas y compilación en cada cambio. No fusionar si falla.
-- Las dependencias están fijadas a versiones exactas y `package-lock.json` está sincronizado. Dependabot propone actualizaciones una vez al mes como pull requests; se fusionan solo con CI en verde y tras revisar el Deploy Preview.
-- Las migraciones SQL siguen ejecutándose a mano en el SQL Editor de Supabase **antes** de fusionar el código que las necesita.
+| Rama | Para qué | ¿Gasta créditos de Netlify? |
+|---|---|---|
+| `main` | Trabajo diario, pull requests y Dependabot. GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `typecheck`, pruebas y compilación. | No |
+| `produccion` | Lo que está publicado. Netlify compila y publica solo desde aquí. | Sí, un build por publicación |
 
-Conectar el proyecto existente (una sola vez): en Netlify → Project configuration → Build & deploy → Continuous deployment → **Link repository**, elegir el repositorio y la rama `main`. `netlify.toml` ya define comando, carpeta de salida, Node 24 y el adaptador. Las variables de entorno existentes se conservan; no crear un proyecto nuevo.
+**Publicar** (cuando `main` tenga la CI en verde y quieras sacar los cambios):
+
+```bash
+git checkout produccion && git merge --ff-only main && git push && git checkout main
+```
+
+O en GitHub: abrir un pull request de `main` hacia `produccion` y fusionarlo. Varios cambios acumulados en `main` se publican con un solo build.
+
+Además, `netlify.toml` tiene una regla `ignore`: si desde el último build solo cambiaron `docs/`, archivos `.md` o `.github/`, Netlify omite la compilación. Para saltar un build a propósito, incluir `[skip netlify]` en el mensaje del commit.
+
+Configuración en Netlify (una sola vez, en el proyecto existente):
+
+1. Project configuration → Build & deploy → Continuous deployment → Branches and deploy contexts → **Configure**.
+2. **Production branch:** `produccion`.
+3. **Branch deploys:** *Deploy only the production branch*.
+4. **Deploy Previews:** *Don't deploy pull requests*.
+
+Las variables de entorno existentes se conservan; no crear un proyecto nuevo.
+
+Las dependencias están fijadas a versiones exactas y `package-lock.json` está sincronizado. Dependabot propone actualizaciones una vez al mes como pull requests hacia `main`; se fusionan solo con CI en verde. Las migraciones SQL se ejecutan a mano en el SQL Editor de Supabase **antes** de publicar en `produccion` el código que las necesita.
 
 La carga manual de ZIP descrita más abajo queda solo como alternativa de emergencia.
 
